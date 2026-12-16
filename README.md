@@ -1,6 +1,8 @@
 # modus
 
-React + TypeScript, built with Vite. Linted and formatted with Biome.
+Explore any key on the guitar fretboard: its notes, chords and modes. See [PLAN.md](PLAN.md).
+
+React + TypeScript, built with Vite. Music theory from [tonal](https://github.com/tonaljs/tonal). Linted and formatted with Biome.
 
 ```sh
 npm install

@@ -1,804 +1,606 @@
-/* modus: warm paper, ink and rosewood. */
+/*
+ * modus: a Swiss-style grid. Cool white, near-black, one cobalt accent, and
+ * a single grotesk (Bricolage Grotesque) from poster sizes down to labels.
+ */
 
-:root {
-	--paper: #f5efe4;
-	--paper-deep: #ebe2d2;
-	--ink: #2a2420;
-	--ink-soft: #6f6258;
-	--rule: #d8cbb6;
-	--rosewood: #a4462a;
-	--rosewood-text: #fff8ee;
-	--indigo: #2f4b6e;
-	--indigo-text: #f5efe4;
-	--neck: #e4d2b2;
-	--fret: #b3a184;
-	--string: #84735f;
-	--inlay: #f8f2e6;
-
-	--serif: "Fraunces", Georgia, "Times New Roman", serif;
-	--mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-
-	color-scheme: light;
+/*
+ * The text face has no musical accidentals, so ♭ ♮ ♯ 𝄪 𝄫 come from Noto
+ * Music. Spelled.tsx wraps each one so it can be sized and raised (.acc).
+ */
+@font-face {
+	font-family: "Accidentals";
+	src: url("@fontsource/noto-music/files/noto-music-music-400-normal.woff2")
+		format("woff2");
+	unicode-range: U+266D-266F, U+1D12A-1D12B;
+	font-display: swap;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--paper: #1c1815;
-		--paper-deep: #29231e;
-		--ink: #efe6d6;
-		--ink-soft: #a6988a;
-		--rule: #3b332c;
-		--rosewood: #e08560;
-		--rosewood-text: #1c1815;
-		--indigo: #93b3db;
-		--indigo-text: #1c1815;
-		--neck: #3a2c22;
-		--fret: #8a7a68;
-		--string: #c4b4a0;
-		--inlay: #cfc2ad;
-		color-scheme: dark;
-	}
+:root {
+	color-scheme: light dark;
+
+	--font: "Accidentals", "Bricolage Grotesque Variable", system-ui, sans-serif;
+
+	--ink: light-dark(#0b0b0c, #f4f4f5);
+	--muted: light-dark(#6c6c72, #8f8f96);
+	--paper: light-dark(#ffffff, #0b0b0c);
+	--line: light-dark(#d6d6dc, #2f2f35);
+	--faint: light-dark(#f0f0f3, #18181b);
+	--accent: light-dark(#2340ff, #7b8fff);
+	--accent-ink: light-dark(#ffffff, #0b0b0c);
+
+	--gutter: clamp(1rem, 4vw, 3rem);
+
+	font-family: var(--font);
+	font-size: 15px;
+	line-height: 1.45;
+	font-variant-numeric: tabular-nums;
+	-webkit-font-smoothing: antialiased;
+	color: var(--ink);
+	background: var(--paper);
 }
 
 * {
 	box-sizing: border-box;
 }
 
-/* Always reserve the scrollbar's space, so the layout doesn't shift sideways
-   when the results make the page long enough to scroll. */
 html {
 	scrollbar-gutter: stable;
 }
 
 body {
 	margin: 0;
-	background: var(--paper);
-	color: var(--ink);
-	font-family: var(--serif);
-	font-size: 1rem;
-	line-height: 1.5;
-	-webkit-font-smoothing: antialiased;
 }
 
 main {
-	max-width: 1200px;
+	max-width: 80rem;
 	margin: 0 auto;
-	/* 16px gutter on phones, growing to 48px on wide screens. */
-	padding: 32px clamp(16px, 4vw, 48px) 80px;
+	padding: 0 var(--gutter) 8rem;
 }
 
-h1,
-h2,
-h3,
-p {
-	margin: 0;
+.acc {
+	font-family: "Accidentals", serif;
+	font-size: var(--acc-size, 1.15em);
+	font-weight: 400;
+	position: relative;
+	top: var(--acc-lift, -0.2em);
+	margin-inline: 0.02em 0.04em;
+	line-height: 0;
+	/* The music font is drawn light; a stroke thickens it to match heavy type. */
+	-webkit-text-stroke: var(--acc-stroke, 0) currentColor;
+	paint-order: stroke fill;
 }
 
-h2 {
-	font-family: var(--serif);
-	font-weight: 500;
-	font-size: 1.375rem;
-	letter-spacing: -0.01em;
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
-
-.eyebrow,
-h3 {
-	font-family: var(--mono);
-	font-size: 0.6875rem;
-	font-weight: 500;
-	text-transform: uppercase;
-	letter-spacing: 0.1em;
-	color: var(--ink-soft);
-}
-
-.muted {
-	color: var(--ink-soft);
-	margin-top: 8px;
-}
-
-.error {
-	color: var(--rosewood);
-	margin-top: 8px;
-	font-size: 0.875rem;
-}
-
-/* Buttons */
 
 button {
-	font: 500 1rem / 1.2 var(--serif);
-	color: var(--ink);
-	background: transparent;
-	border: 1px solid var(--rule);
-	border-radius: 999px;
-	padding: 9px 18px;
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
 	cursor: pointer;
-	transition:
-		background-color 150ms ease,
-		border-color 150ms ease,
-		color 150ms ease;
 }
 
-button:hover:not(:disabled) {
-	background: var(--paper-deep);
-}
-
-button:focus-visible {
-	outline: 2px solid var(--indigo);
+button:focus-visible,
+a:focus-visible {
+	outline: 2px solid var(--accent);
 	outline-offset: 2px;
 }
 
-button:disabled {
-	opacity: 0.4;
-	cursor: default;
+/*
+ * Segmented controls: a row of equal cells between hairlines; the chosen one
+ * is solid ink. Used for the fretboard's label switch.
+ */
+.segmented {
+	display: inline-flex;
+	border: 1px solid var(--ink);
 }
 
-button.primary {
+.segmented button {
+	padding: 0.3rem 0.8rem;
+	font-weight: 500;
+}
+
+.segmented > :not(:first-child) {
+	border-left: 1px solid var(--ink);
+}
+
+.segmented button:hover {
+	background: var(--faint);
+}
+
+.segmented button[aria-pressed="true"] {
 	background: var(--ink);
-	border-color: var(--ink);
 	color: var(--paper);
 }
 
-button.primary:hover:not(:disabled) {
-	background: var(--ink);
-	opacity: 0.88;
-}
-
-button.quiet {
-	border: none;
-	border-radius: 0;
-	padding: 2px 0;
-	color: var(--ink-soft);
-	text-decoration: underline;
-	text-decoration-color: var(--rule);
-	text-underline-offset: 4px;
-}
-
-button.quiet:hover:not(:disabled) {
-	background: none;
-	color: var(--ink);
-}
-
-kbd {
-	font: 400 0.6875rem var(--mono);
-	border: 1px solid var(--rule);
-	border-radius: 4px;
-	padding: 1px 6px;
-	margin-left: 8px;
-	color: var(--ink-soft);
-}
-
-/* Accidentals (see NoteName): the serif has no ♯/♭, and the fallback
-   glyphs sit loosely, so pull them in. Flats carry more space on the left. */
-.acc {
-	font-size: 0.82em;
-	margin-left: -0.02em;
-}
-
-.acc.flat {
-	margin-left: -0.22em;
-}
-
-/* Header */
+/* Top bar */
 
 .app-header {
 	display: flex;
-	align-items: flex-end;
 	justify-content: space-between;
-	gap: 16px 32px;
-	flex-wrap: wrap;
-	padding-bottom: 24px;
-	margin-bottom: 32px;
-	border-bottom: 1px solid var(--rule);
-}
-
-h1 {
-	font-family: var(--serif);
-	font-style: italic;
-	font-weight: 600;
-	font-size: clamp(2.5rem, 6vw, 3.5rem);
-	line-height: 1;
-	letter-spacing: -0.03em;
-	font-variation-settings: "opsz" 144;
+	align-items: center;
+	padding: 0.85rem 0;
+	border-bottom: 1px solid var(--ink);
 }
 
 .tagline {
-	margin-top: 8px;
-	color: var(--ink-soft);
-	font-family: var(--serif);
-	font-size: 1.0625rem;
+	color: var(--muted);
 }
 
-.listen-dot {
-	display: inline-block;
-	width: 8px;
-	height: 8px;
-	margin-right: 10px;
-	border-radius: 50%;
-	background: currentColor;
-	opacity: 0.45;
-	vertical-align: 1px;
+.wordmark {
+	--acc-stroke: 0.03em;
+	font-size: 1.5rem;
+	font-weight: 800;
+	font-stretch: 80%;
+	letter-spacing: -0.03em;
+	line-height: 1;
 }
 
-.is-listening .listen-dot {
-	background: var(--rosewood);
-	opacity: 1;
-	animation: pulse 1.6s ease-in-out infinite;
-}
+/* Key picker: two grids of cells, labelled on the left. */
 
-@keyframes pulse {
-	50% {
-		opacity: 0.35;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.is-listening .listen-dot {
-		animation: none;
-	}
-}
-
-/* Two columns on wide screens: what you play, then what it means. */
-
-.layout {
+.key-picker {
 	display: grid;
-	/* minmax(0, …) stops the wide fretboard from stretching the column. */
-	grid-template-columns: minmax(0, 1fr);
-	gap: 48px;
+	gap: 0.5rem;
+	margin-top: 1rem;
 }
 
-.controls,
-.study {
+.picker-row {
 	display: grid;
-	align-content: start;
-	gap: 40px;
-	min-width: 0;
+	grid-template-columns: 6rem 1fr;
+	align-items: start;
 }
 
-@media (min-width: 960px) {
-	.layout {
-		grid-template-columns: 300px minmax(0, 1fr);
-		gap: 64px;
+.picker-label {
+	padding-top: 0.35rem;
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.picker-cells {
+	display: grid;
+	border-top: 1px solid var(--line);
+	border-left: 1px solid var(--line);
+}
+
+.picker-cells.tonics {
+	grid-template-columns: repeat(auto-fit, minmax(2.6rem, 1fr));
+}
+
+.picker-cells.modes {
+	grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
+}
+
+.picker-cells button {
+	padding: 0.3rem 0.25rem;
+	border-right: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+	font-weight: 500;
+}
+
+.picker-cells button:hover {
+	background: var(--faint);
+}
+
+.picker-cells button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+@media (max-width: 40rem) {
+	.picker-row {
+		grid-template-columns: 1fr;
 	}
 
-	.controls {
-		position: sticky;
-		top: 32px;
+	.picker-label {
+		padding: 0 0 0.35rem;
 	}
 }
 
-/* Live note */
+/* Key heading: poster-sized name over a row of facts. */
 
-.live-note {
+.key-heading {
 	display: grid;
-	gap: 12px;
-	justify-items: start;
+	grid-template-columns: 1fr minmax(16rem, 22rem);
+	align-items: end;
+	gap: 1.5rem 3rem;
+	margin-top: clamp(1.75rem, 4vw, 3rem);
+}
+
+@media (max-width: 52rem) {
+	.key-heading {
+		grid-template-columns: 1fr;
+	}
+}
+
+.key-heading h1 {
+	--acc-size: 0.72em;
+	--acc-lift: -0.16em;
+	--acc-stroke: 0.035em;
+	margin: 0 0 0 -0.05em;
+	font-size: clamp(3rem, 9vw, 7rem);
+	font-weight: 760;
+	font-stretch: 82%;
+	letter-spacing: -0.02em;
+	line-height: 0.85;
+}
+
+.key-tonic {
+	color: var(--accent);
+}
+
+.key-facts {
+	display: grid;
+	margin: 0;
+}
+
+.key-facts div {
+	display: grid;
+	grid-template-columns: 6rem 1fr;
+	align-items: baseline;
+	padding: 0.4rem 0;
+	border-top: 1px solid var(--line);
+}
+
+.key-facts div:first-child {
+	border-top-color: var(--ink);
+}
+
+.key-facts dt {
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.key-facts dd {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 500;
+}
+
+/* Sections: a heavy rule, a number in the accent, then the content. */
+
+.section {
+	margin-top: 2.75rem;
+	border-top: 3px solid var(--ink);
+}
+
+.section-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.55rem 0 1rem;
+}
+
+.section-head h2 {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+.section-number {
+	margin-right: 0.75rem;
+	color: var(--accent);
+}
+
+.section h3 {
+	margin: 0 0 0.5rem;
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+/* Scale: seven equal columns, degree above note. */
+
+.scale-notes {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.scale-notes li {
+	display: grid;
+	gap: 0.25rem;
+	padding-left: 0.75rem;
+	border-left: 1px solid var(--line);
+}
+
+.scale-notes li:first-child {
+	padding-left: 0;
+	border-left: 0;
+}
+
+.note-degree {
+	--acc-size: 1.1em;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--muted);
 }
 
 .note-name {
-	font-family: var(--serif);
-	font-weight: 400;
-	font-size: 6.5rem;
-	line-height: 0.9;
-	letter-spacing: -0.04em;
-	font-variation-settings: "opsz" 144;
-	min-height: 0.9em;
-}
-
-/* In the big note, a small raised accidental, as it's often typeset. */
-.note-name .acc {
-	font-size: 0.5em;
-	vertical-align: 0.7em;
-	margin-left: -0.02em;
-}
-
-.note-name .acc.flat {
-	margin-left: -0.08em;
-}
-
-/* The last note heard, kept so it can still be added, but plainly not live. */
-.note-name.is-stale {
-	color: var(--ink-soft);
-	opacity: 0.55;
-	transition:
-		opacity 400ms ease,
-		color 400ms ease;
-}
-
-.note-name.is-empty {
-	color: var(--rule);
-}
-
-.meter {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	width: 100%;
-	font-family: var(--serif);
-	color: var(--ink-soft);
-}
-
-.meter-track {
-	position: relative;
-	flex: 1;
-	height: 2px;
-	background: var(--rule);
-}
-
-.meter-center,
-.meter-needle {
-	position: absolute;
-	top: 50%;
-	transform: translate(-50%, -50%);
-}
-
-.meter-center {
-	left: 50%;
-	width: 1px;
-	height: 14px;
-	background: var(--ink-soft);
-}
-
-.meter-needle {
-	width: 3px;
-	height: 20px;
-	border-radius: 2px;
-	background: var(--ink);
-	transition:
-		left 90ms linear,
-		background-color 150ms ease;
-}
-
-.meter-needle.in-tune {
-	background: var(--indigo);
-}
-
-.note-detail {
-	font-family: var(--mono);
-	font-size: 0.8125rem;
-	color: var(--ink-soft);
-	font-variant-numeric: tabular-nums;
-}
-
-.live-note button {
-	margin-top: 4px;
-}
-
-/* Your notes */
-
-.note-group > header {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-}
-
-/* Selected notes under the buttons. Room for two rows of chips is reserved,
-   so adding or removing notes doesn't move what's below on narrow screens. */
-.picked {
-	margin-top: 16px;
-	min-height: 68px;
-}
-
-.picked .muted {
-	margin: 0;
-}
-
-.chips {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-
-.chip {
-	display: inline-flex;
-	align-items: center;
-	background: var(--indigo);
-	color: var(--indigo-text);
-	border-radius: 999px;
-	padding: 3px 4px 3px 14px;
-	font-family: var(--serif);
-	font-size: 1.25rem;
-	font-weight: 500;
-	line-height: 1.2;
-}
-
-.chip button {
-	border: none;
-	color: inherit;
-	font-size: 1rem;
-	padding: 2px 8px;
-	opacity: 0.7;
-}
-
-.chip button:hover:not(:disabled) {
-	background: none;
-	opacity: 1;
-}
-
-.manual {
-	display: grid;
-	grid-template-columns: repeat(6, 1fr);
-	gap: 6px;
-	margin: 14px 0 0;
-	padding: 0;
-	border: none;
-	min-width: 0;
-}
-
-.manual button {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	/* Fits a black key's two stacked names, so every button is the same height. */
-	min-height: 52px;
-	font-family: var(--serif);
-	font-size: 1.0625rem;
-	line-height: 1.05;
-	border-radius: 10px;
-	padding: 4px 0;
-}
-
-/* Black keys: sharp over flat, smaller so both fit. */
-.manual .enh-name {
-	font-size: 0.8125rem;
-}
-
-.enh-slash {
-	margin: 0 0.08em;
-	opacity: 0.5;
-	font-weight: 400;
-}
-
-.manual button[aria-pressed="true"] {
-	background: var(--indigo);
-	border-color: var(--indigo);
-	color: var(--indigo-text);
-}
-
-/* Feedback while playing */
-
-/* The note being detected right now, in the grid. */
-.manual button.is-hearing {
-	box-shadow:
-		0 0 0 2px var(--paper),
-		0 0 0 4px var(--rosewood);
-}
-
-/* New chips and each newly heard note ease in. */
-.chip {
-	animation: arrive 220ms ease-out;
-}
-
-.note-in {
-	display: inline-block;
-	animation: arrive 180ms ease-out;
-}
-
-@keyframes arrive {
-	from {
-		opacity: 0;
-		transform: translateY(4px) scale(0.96);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.chip,
-	.note-in {
-		animation: none;
-	}
-}
-
-/* Compatible scales */
-
-.results h2 {
-	display: flex;
-	align-items: baseline;
-	gap: 10px;
-}
-
-.count {
-	font-family: var(--mono);
-	font-size: 0.875rem;
-	font-weight: 500;
-	color: var(--ink-soft);
-}
-
-.results h3 {
-	margin: 32px 0 8px;
-	padding-bottom: 8px;
-	border-bottom: 1px solid var(--rule);
-}
-
-.results ul {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-	gap: 2px 16px;
-}
-
-.match {
-	display: grid;
-	gap: 2px;
-	width: 100%;
-	text-align: left;
-	padding: 10px 12px;
-	margin-left: -12px;
-	border: none;
-	border-radius: 10px;
-}
-
-.match[aria-pressed="true"] {
-	background: var(--paper-deep);
-}
-
-.match-head {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 12px;
-}
-
-.match-fit {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	flex-shrink: 0;
-	font-family: var(--mono);
-	font-size: 0.75rem;
-	font-weight: 500;
-	color: var(--ink-soft);
-	font-variant-numeric: tabular-nums;
-}
-
-/* A short bar beside "% match", so fits can be compared at a glance. */
-.fit-bar {
-	position: relative;
-	width: 36px;
-	height: 3px;
-	border-radius: 2px;
-	background: var(--rule);
-	overflow: hidden;
-}
-
-.fit-bar > span {
-	position: absolute;
-	inset: 0 auto 0 0;
-	background: var(--ink-soft);
-	border-radius: 2px;
-}
-
-.fit-bar > .full {
-	background: var(--indigo);
-}
-
-/* Close matches sit a little apart from the exact fits above them. */
-.results ul + .close-matches {
-	margin-top: 6px;
-	padding-top: 6px;
-	border-top: 1px dashed var(--rule);
-}
-
-.results .no-exact {
-	margin: 4px 0 0;
-	font-size: 0.9375rem;
-}
-
-.results .more {
-	margin-top: 8px;
-	font-size: 0.875rem;
-}
-
-.match-name {
-	font-family: var(--serif);
-	font-size: 1.0625rem;
-	font-weight: 500;
-}
-
-.match[aria-pressed="true"] .match-name {
-	color: var(--rosewood);
-}
-
-.match-notes {
-	font-family: var(--mono);
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0 8px;
-	font-size: 0.8125rem;
-	font-weight: 400;
-	color: var(--ink-soft);
-}
-
-.match-missing {
-	font-family: var(--mono);
-	font-size: 0.75rem;
-	color: var(--rosewood);
-}
-
-.match-notes .hit {
-	color: var(--indigo);
-	font-weight: 600;
-}
-
-/* Fretboard */
-
-.fretboard {
-	display: grid;
-	gap: 16px;
-	padding-bottom: 24px;
-	border-bottom: 1px solid var(--rule);
-	background: var(--paper);
-}
-
-@media (min-width: 960px) {
-	/* Keep the neck in view while scrolling the results below it. */
-	.fretboard {
-		position: sticky;
-		top: 0;
-		z-index: 1;
-		padding-top: 32px;
-		margin-top: -32px;
-	}
-}
-
-.fretboard > header {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-}
-
-.fretboard > header h2 {
-	font-size: 1.75rem;
-}
-
-/* "Ionian" after "C major": a quiet italic aside. */
-.alt-name {
-	margin-left: 0.5em;
-	font-size: 0.7em;
-	font-style: italic;
-	font-weight: 400;
-	color: var(--ink-soft);
-}
-
-.fretboard > header button {
-	border: none;
-	font-size: 1.5rem;
+	--acc-size: 0.8em;
+	--acc-lift: -0.15em;
+	--acc-stroke: 0.03em;
+	font-size: clamp(1.75rem, 4vw, 2.75rem);
+	font-weight: 700;
+	font-stretch: 85%;
+	letter-spacing: -0.03em;
 	line-height: 1;
-	padding: 4px 10px;
-	color: var(--ink-soft);
 }
 
-.fretboard-hint {
-	margin-top: -8px;
+.scale-notes .tonic .note-name {
+	color: var(--accent);
 }
 
-.fretboard-scroll {
+/* Neck */
+
+.neck-tools {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 0.5rem 1rem;
+}
+
+.neck-caption {
+	margin: 0;
+	color: var(--muted);
+}
+
+.neck-scroll {
 	overflow-x: auto;
 }
 
-.fretboard svg {
-	display: block;
+/* Chords: a progression strip, one column per degree. */
+
+.chord-strip {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--line);
+	border-left: 1px solid var(--line);
+}
+
+.chord-strip button {
+	display: grid;
+	gap: 0.15rem;
 	width: 100%;
-	min-width: 640px;
-	height: auto;
-	font-family: var(--mono);
+	height: 100%;
+	padding: 0.6rem 0.75rem 0.7rem;
+	text-align: left;
+	border-right: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
 }
 
-.fb-neck {
-	fill: var(--neck);
+.chord-strip button:hover {
+	background: var(--faint);
 }
 
-.fb-fret {
-	stroke: var(--fret);
-	stroke-width: 2;
+.chord-strip button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
 }
 
-.fb-nut {
-	stroke: var(--ink);
-	stroke-width: 6;
+.numeral {
+	--acc-size: 0.8em;
+	--acc-stroke: 0.03em;
+	font-size: 1.75rem;
+	font-weight: 700;
+	font-stretch: 85%;
+	letter-spacing: -0.02em;
+	line-height: 1;
 }
 
-.fb-string {
-	stroke: var(--string);
-}
-
-.fb-inlay {
-	fill: var(--inlay);
-}
-
-.fb-number {
-	fill: var(--ink-soft);
-	font-size: 12px;
-	text-anchor: middle;
-}
-
-.fb-note text {
-	font-size: 12px;
+.chord-name {
+	margin-top: 0.3rem;
+	font-size: 1.05rem;
 	font-weight: 600;
-	text-anchor: middle;
+}
+
+.chord-notes {
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+
+.chord-strip button[aria-pressed="true"] .chord-notes {
+	color: inherit;
+	opacity: 0.7;
+}
+
+/* Minor forms: rows between hairlines, altered notes in the accent. */
+
+.minor-forms {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--line);
+}
+
+.minor-forms button {
+	display: grid;
+	grid-template-columns: 14rem 1fr;
+	align-items: baseline;
+	width: 100%;
+	padding: 0.55rem 0.75rem;
+	text-align: left;
+	border-bottom: 1px solid var(--line);
+}
+
+.minor-forms button:hover {
+	background: var(--faint);
+}
+
+.minor-forms button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+.form-name {
+	font-weight: 600;
+}
+
+.form-notes {
+	--acc-size: 0.85em;
+	--acc-stroke: 0.025em;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.1rem;
+	font-size: 1.35rem;
+	font-weight: 700;
+	font-stretch: 85%;
+}
+
+.form-notes .altered {
+	color: var(--accent);
+}
+
+@media (max-width: 40rem) {
+	.minor-forms button {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Relations */
+
+.relations {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+	gap: 1.5rem 3rem;
+}
+
+.key-links {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--line);
+}
+
+.key-links a {
+	display: block;
+	padding: 0.35rem 0;
+	border-bottom: 1px solid var(--line);
+	font-size: 1.05rem;
+	font-weight: 500;
+	color: inherit;
+	text-decoration: none;
+}
+
+.key-links a:hover {
+	color: var(--accent);
+}
+
+.key-links a[aria-current="page"] {
+	color: var(--muted);
 	pointer-events: none;
 }
 
-.fb-note circle {
-	stroke-width: 1.5;
+.key-links a[aria-current="page"]::after {
+	content: " · this key";
+	font-size: 0.85rem;
 }
 
-.fb-root circle,
-.swatch.fb-root {
-	fill: var(--rosewood);
-	background: var(--rosewood);
-	stroke: var(--paper);
+/* Fretboard: hairline neck, solid ink notes, tonic in the accent. */
+
+.fretboard {
+	--acc-size: 1.25em;
+	display: block;
+	width: 100%;
+	min-width: 56rem;
+	height: auto;
+	overflow: visible;
+	font-size: 10.5px;
+	font-weight: 600;
 }
 
-.fb-root text {
-	fill: var(--rosewood-text);
+.fretboard .strings line,
+.fretboard .frets line {
+	stroke: var(--line);
 }
 
-.fb-played circle,
-.swatch.fb-played {
-	fill: var(--indigo);
-	background: var(--indigo);
-	stroke: var(--paper);
+.fretboard .frets line {
+	stroke-width: 1;
 }
 
-.fb-played text {
-	fill: var(--indigo-text);
+.fretboard .frets .nut {
+	stroke: var(--ink);
+	stroke-width: 4;
 }
 
-.fb-scale circle,
-.swatch.fb-scale {
-	fill: var(--paper);
-	background: var(--paper);
-	stroke: var(--ink-soft);
+.fretboard .inlays circle {
+	fill: var(--line);
 }
 
-.fb-scale text {
+.fretboard .fret-numbers text {
+	fill: var(--muted);
+	text-anchor: middle;
+}
+
+.fretboard .note circle {
 	fill: var(--ink);
 }
 
-/* Your notes that the scale doesn't contain: dashed, so they read as "not quite". */
-.fb-outside circle {
+.fretboard .note text {
 	fill: var(--paper);
-	stroke: var(--rosewood);
-	stroke-dasharray: 3 2.5;
+	text-anchor: middle;
+	dominant-baseline: central;
+	pointer-events: none;
 }
 
-.fb-outside text {
-	fill: var(--rosewood);
+.fretboard .note.tonic circle {
+	fill: var(--accent);
 }
 
-.fretboard-legend {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 24px;
-	color: var(--ink-soft);
-	font-size: 0.8125rem;
+.fretboard .note.tonic text {
+	fill: var(--accent-ink);
 }
 
-.fretboard-legend li {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
+.fretboard .note.out-of-key circle {
+	fill: transparent;
 }
 
-.swatch {
-	width: 12px;
-	height: 12px;
-	border-radius: 50%;
+.fretboard .note {
+	transition: opacity 150ms ease;
 }
 
-.swatch.fb-scale {
-	border: 1.5px solid var(--ink-soft);
+.fretboard .note.recede {
+	opacity: 0.12;
 }
 
-.swatch.fb-outside {
-	background: var(--paper);
-	border: 1.5px dashed var(--rosewood);
+.fretboard .note.emphasis circle {
+	stroke: var(--accent);
+	stroke-width: 3;
+	paint-order: stroke;
+}
+
+.fretboard .tappable {
+	cursor: pointer;
+}
+
+.fretboard .tappable:hover circle,
+.fretboard .tappable:focus-visible circle {
+	stroke: var(--accent);
+	stroke-width: 2;
+}
+
+.fretboard .tappable:focus {
+	outline: none;
 }
