@@ -2,10 +2,115 @@
 :root {
 	color-scheme: light dark;
 	font-family: system-ui, sans-serif;
+	--ink: light-dark(#1a1a1a, #ececec);
+	--paper: light-dark(#fbfbfa, #141414);
+	--line: light-dark(#c8c8c4, #4a4a48);
+	--faint: light-dark(#e4e4e0, #2c2c2b);
+	--accent: light-dark(#c2410c, #fb923c);
+	color: var(--ink);
+	background: var(--paper);
 }
 
 main {
-	max-width: 48rem;
+	max-width: 64rem;
 	margin: 4rem auto;
 	padding: 0 1.5rem;
+}
+
+.chords {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+button[aria-pressed="true"] {
+	outline: 2px solid var(--accent);
+}
+
+/* Fretboard */
+
+.fretboard {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+	font-size: 11px;
+}
+
+.fretboard .strings line,
+.fretboard .frets line {
+	stroke: var(--line);
+}
+
+.fretboard .frets line {
+	stroke-width: 1;
+}
+
+.fretboard .frets .nut {
+	stroke: var(--ink);
+	stroke-width: 3;
+}
+
+.fretboard .inlays circle {
+	fill: var(--faint);
+}
+
+.fretboard .fret-numbers text {
+	fill: var(--line);
+	text-anchor: middle;
+	font-variant-numeric: tabular-nums;
+}
+
+.fretboard .note circle {
+	fill: var(--paper);
+	stroke: var(--accent);
+	stroke-width: 1.25;
+}
+
+.fretboard .note text {
+	fill: var(--ink);
+	text-anchor: middle;
+	dominant-baseline: central;
+	font-weight: 500;
+	pointer-events: none;
+}
+
+.fretboard .note.tonic circle {
+	fill: var(--accent);
+}
+
+.fretboard .note.tonic text {
+	fill: var(--paper);
+}
+
+.fretboard .note.out-of-key circle {
+	fill: transparent;
+	stroke: none;
+}
+
+.fretboard .note.recede {
+	opacity: 0.25;
+}
+
+.fretboard .note.emphasis circle {
+	stroke-width: 2.5;
+}
+
+.fretboard .note,
+.fretboard .note.recede {
+	transition: opacity 150ms ease;
+}
+
+.fretboard .tappable {
+	cursor: pointer;
+}
+
+.fretboard .tappable:hover circle,
+.fretboard .tappable:focus-visible circle {
+	stroke: var(--ink);
+	stroke-width: 2;
+}
+
+.fretboard .tappable:focus {
+	outline: none;
 }
