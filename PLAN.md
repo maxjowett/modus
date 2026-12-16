@@ -20,9 +20,9 @@
   - for minor keys, the natural, harmonic and melodic forms side by side
 - **Fretboard:** highlights the key's notes, labelled by note name or by degree (1, ♭3, 5…). Selecting a chord highlights its tones. Optional positions narrow it to a 4–5 fret window.
 
-## 2. Training (paused)
+## 2. Training (dropped)
 
-Paused to focus on the explorer. The tap drills (find the note, name the degree, play the scale, intervals) and their engine are kept in `git stash` as "Training drills (step 5, paused)"; `git stash pop` brings them back.
+Tap drills were built and then dropped to focus on the explorer.
 
 ## 3. Look: Swiss grid
 
@@ -41,7 +41,6 @@ src/
   music/      thin wrappers over tonal (key.ts, fretboard.ts) + tests
   audio/      usePitchDetector.ts (brought across)
   explore/    KeyPicker, KeySummary, ChordRow, ModeList
-  train/      (paused; see section 2)
   fretboard/  Fretboard.tsx (SVG), positions
   App.tsx, styles.css
 ```
@@ -52,7 +51,7 @@ src/
 2. Build the fretboard component (SVG, standard tuning, note or degree labels).
 3. Build the key explorer, end to end.
 4. Pin down the typography and theme once real content is on screen.
-5. ~~Training drills~~ (paused, see section 2).
+5. ~~Training drills~~ (dropped, see section 2).
 6. Polish the explorer.
 
 ## Open questions
