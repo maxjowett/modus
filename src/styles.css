@@ -1,0 +1,11 @@
+/* Typography and theme come in PLAN.md step 4. */
+:root {
+	color-scheme: light dark;
+	font-family: system-ui, sans-serif;
+}
+
+main {
+	max-width: 48rem;
+	margin: 4rem auto;
+	padding: 0 1.5rem;
+}
