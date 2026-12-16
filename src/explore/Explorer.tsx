@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { Note } from "tonal";
 import { Fretboard, type LabelMode } from "../fretboard/Fretboard";
 import { formatChord, formatNote } from "../music/format";
@@ -8,12 +8,14 @@ import {
 	formatKey,
 	type KeyInfo,
 	type KeyRef,
+	MODES,
 	modeAltLabel,
-	modeOrdinal,
+	modeLabel,
 	type ScaleForm,
 	type ScaleView,
 	sameKey,
 } from "../music/key";
+import { Spelled } from "../ui/Spelled";
 import { toHash } from "./keyHash";
 
 /** What's drawn over the key on the fretboard, if anything. */
@@ -46,20 +48,32 @@ export function Explorer({ keyInfo, labels, onLabelsChange }: Props) {
 			JSON.stringify(prev) === JSON.stringify(next) ? null : next,
 		);
 
+	// Sections are numbered in order; the minor forms only appear for minor keys.
+	let n = 0;
+	const next = () => String(++n).padStart(2, "0");
+
 	return (
 		<article className="explorer">
 			<KeyHeading keyInfo={keyInfo} />
-			<ScaleNotes scale={scale} />
 
-			<section className="neck-section" aria-label="Fretboard">
-				<div className="neck-caption">
-					<p>
-						{chord
-							? `${formatChord(chord.seventh)} in ${keyInfo.name}`
-							: scale.name}
-					</p>
-					<LabelToggle value={labels} onChange={onLabelsChange} />
-				</div>
+			<Section number={next()} title="Scale">
+				<ScaleNotes scale={scale} />
+			</Section>
+
+			<Section
+				number={next()}
+				title="Neck"
+				aside={<LabelToggle value={labels} onChange={onLabelsChange} />}
+			>
+				<p className="neck-caption">
+					<Spelled
+						text={
+							chord
+								? `${formatChord(chord.seventh)} in ${keyInfo.name}`
+								: scale.name
+						}
+					/>
+				</p>
 				<div className="neck-scroll">
 					<Fretboard
 						scale={scale}
@@ -67,61 +81,100 @@ export function Explorer({ keyInfo, labels, onLabelsChange }: Props) {
 						emphasis={emphasis ?? undefined}
 					/>
 				</div>
-			</section>
+			</Section>
 
-			<section>
-				<h2>Chords</h2>
-				<ChordList
+			<Section number={next()} title="Chords">
+				<ChordStrip
 					chords={keyInfo.chords}
 					selected={chord}
 					onSelect={(i) => toggle({ chord: i })}
 				/>
-			</section>
+			</Section>
 
 			{keyInfo.minorForms && (
-				<section>
-					<h2>Three minors</h2>
+				<Section number={next()} title="Three minors">
 					<MinorForms
 						forms={keyInfo.minorForms}
 						selected={form}
 						onSelect={(i) => toggle({ form: i })}
 					/>
-				</section>
+				</Section>
 			)}
 
-			<div className="related">
-				<section>
-					<h2>Same notes</h2>
-					<KeyLinks keys={keyInfo.relatives} current={keyInfo} />
-				</section>
-				<section>
-					<h2>Same tonic</h2>
-					<KeyLinks keys={keyInfo.parallels} current={keyInfo} />
-				</section>
-			</div>
+			<Section number={next()} title="Relations">
+				<div className="relations">
+					<div>
+						<h3>Same notes</h3>
+						<KeyLinks keys={keyInfo.relatives} current={keyInfo} />
+					</div>
+					<div>
+						<h3>Same tonic</h3>
+						<KeyLinks keys={keyInfo.parallels} current={keyInfo} />
+					</div>
+				</div>
+			</Section>
 		</article>
 	);
 }
 
+function Section({
+	number,
+	title,
+	aside,
+	children,
+}: {
+	number: string;
+	title: string;
+	aside?: ReactNode;
+	children: ReactNode;
+}) {
+	return (
+		<section className="section">
+			<header className="section-head">
+				<h2>
+					<span className="section-number">{number}</span>
+					{title}
+				</h2>
+				{aside}
+			</header>
+			{children}
+		</section>
+	);
+}
+
 function KeyHeading({ keyInfo }: { keyInfo: KeyInfo }) {
-	const { mode, parent, signature } = keyInfo;
+	const { tonic, mode, parent, signature } = keyInfo;
 	const alt = modeAltLabel(mode);
-	const origin =
-		mode === "ionian"
-			? null
-			: `${capitalise(modeOrdinal(mode))} mode of ${formatNote(parent)} major`;
-	const sig = describeSignature(signature);
 	const sigNotes = signature.notes.map(formatNote).join(" ");
+	const facts: [string, string][] = [
+		["Mode", `${MODES.indexOf(mode) + 1} of 7${alt ? ` · ${alt}` : ""}`],
+		["Parent", `${formatNote(parent)} major`],
+		[
+			"Signature",
+			sigNotes
+				? `${describeSignature(signature)}: ${sigNotes}`
+				: describeSignature(signature),
+		],
+	];
 
 	return (
 		<header className="key-heading">
-			<h1>{keyInfo.name}</h1>
-			<p>
-				{[alt, origin].filter(Boolean).join(" · ")}
-				{(alt || origin) && <br />}
-				{sig}
-				{sigNotes && `: ${sigNotes}`}
-			</p>
+			<h1>
+				<span className="key-tonic">
+					<Spelled text={formatNote(tonic)} />
+				</span>{" "}
+				{modeLabel(mode)}
+			</h1>
+			<dl className="key-facts">
+				{facts.map(([label, value]) => (
+					<div key={label}>
+						<dt>{label}</dt>
+						<dd>
+							<Spelled text={value} />
+						</dd>
+					</div>
+				))}
+			</dl>
 		</header>
 	);
 }
@@ -130,9 +183,13 @@ function ScaleNotes({ scale }: { scale: ScaleView }) {
 	return (
 		<ol className="scale-notes" aria-label={`Notes of ${scale.name}`}>
 			{scale.notes.map((note, i) => (
-				<li key={note}>
-					<span className="note-name">{formatNote(note)}</span>
-					<span className="note-degree">{scale.degrees[i]}</span>
+				<li key={note} className={i === 0 ? "tonic" : undefined}>
+					<span className="note-degree">
+						<Spelled text={scale.degrees[i]} />
+					</span>
+					<span className="note-name">
+						<Spelled text={formatNote(note)} />
+					</span>
 				</li>
 			))}
 		</ol>
@@ -151,8 +208,8 @@ function LabelToggle({
 		["degree", "Degrees"],
 	];
 	return (
-		<fieldset className="label-toggle">
-			<legend className="visually-hidden">Fretboard labels</legend>
+		// biome-ignore lint/a11y/useSemanticElements: fieldsets lay out unreliably in Safari; role="group" is equivalent.
+		<div className="segmented" role="group" aria-label="Fretboard labels">
 			{options.map(([mode, label]) => (
 				<button
 					key={mode}
@@ -163,11 +220,11 @@ function LabelToggle({
 					{label}
 				</button>
 			))}
-		</fieldset>
+		</div>
 	);
 }
 
-function ChordList({
+function ChordStrip({
 	chords,
 	selected,
 	onSelect,
@@ -177,7 +234,7 @@ function ChordList({
 	onSelect: (index: number) => void;
 }) {
 	return (
-		<ol className="chord-list">
+		<ol className="chord-strip">
 			{chords.map((chord, i) => (
 				<li key={chord.seventh}>
 					<button
@@ -185,10 +242,14 @@ function ChordList({
 						aria-pressed={chord === selected}
 						onClick={() => onSelect(i)}
 					>
-						<span className="numeral">{chord.numeral}</span>
-						<span className="chord-name">{formatChord(chord.seventh)}</span>
+						<span className="numeral">
+							<Spelled text={chord.numeral} />
+						</span>
+						<span className="chord-name">
+							<Spelled text={formatChord(chord.seventh)} />
+						</span>
 						<span className="chord-notes">
-							{chord.notes.map(formatNote).join(" ")}
+							<Spelled text={chord.notes.map(formatNote).join(" ")} />
 						</span>
 					</button>
 				</li>
@@ -215,7 +276,9 @@ function MinorForms({
 						aria-pressed={form === selected}
 						onClick={() => onSelect(i)}
 					>
-						<span className="form-name">{form.name}</span>
+						<span className="form-name">
+							<Spelled text={form.name} />
+						</span>
 						<span className="form-notes">
 							{form.notes.map((note, j) => (
 								<span
@@ -227,7 +290,7 @@ function MinorForms({
 											: undefined
 									}
 								>
-									{formatNote(note)}
+									<Spelled text={formatNote(note)} />
 								</span>
 							))}
 						</span>
@@ -247,14 +310,10 @@ function KeyLinks({ keys, current }: { keys: KeyRef[]; current: KeyRef }) {
 						href={toHash(ref)}
 						aria-current={sameKey(ref, current) ? "page" : undefined}
 					>
-						{formatKey(ref)}
+						<Spelled text={formatKey(ref)} />
 					</a>
 				</li>
 			))}
 		</ul>
 	);
-}
-
-function capitalise(text: string): string {
-	return text.charAt(0).toUpperCase() + text.slice(1);
 }

@@ -5,6 +5,7 @@ import { toHash } from "./explore/keyHash";
 import { useHashKey } from "./explore/useHashKey";
 import type { LabelMode } from "./fretboard/Fretboard";
 import { getKey } from "./music/key";
+import { Spelled } from "./ui/Spelled";
 
 type View = "explore" | "train";
 
@@ -18,7 +19,7 @@ export default function App() {
 		<main>
 			<header className="app-header">
 				<span className="wordmark">modus</span>
-				<nav aria-label="View">
+				<nav aria-label="View" className="segmented">
 					{(["explore", "train"] as const).map((v) => (
 						<button
 							key={v}
@@ -42,7 +43,9 @@ export default function App() {
 					onLabelsChange={setLabels}
 				/>
 			) : (
-				<p className="muted">Training in {keyInfo.name} is on its way.</p>
+				<p className="muted">
+					Training in <Spelled text={keyInfo.name} /> is on its way.
+				</p>
 			)}
 		</main>
 	);

@@ -28,13 +28,15 @@
 - **Intervals:** two frets light up and you name the interval (`Interval.distance`).
 - Each session tracks a streak and accuracy, kept in `localStorage`. There are no accounts.
 
-## 3. Look: minimal and typographic
+## 3. Look: Swiss grid
 
-- The current key is set as very large type ("D Dorian") and is the main focus of the page. Everything else stays quiet.
-- One serif or high-contrast display face for names, and a neutral sans for everything else. One accent colour, which marks the key's notes on the fretboard.
-- A single column with lots of whitespace. The fretboard is drawn as thin lines, not a wooden texture.
-- Two views, **Explore** and **Train**, switched by a plain text toggle. No sidebars.
-- Light and dark themes from the same variables.
+A deliberate break from v1's warm paper, serif and rust.
+
+- Cool white and near-black, with one cobalt accent for the tonic and anything altered. Dark mode uses the same variables.
+- One family, Bricolage Grotesque: a heavy, condensed key name at poster size, down to small uppercase labels.
+- Structure from rules and numbers: numbered sections under heavy rules, hairline grids, and controls as cells where the chosen one is solid ink.
+- The fretboard is hairlines with solid ink notes; the tonic is cobalt.
+- Accidentals come from Noto Music, each wrapped so it can be sized, raised and thickened to match the text around it (`src/ui/Spelled.tsx`).
 
 ## 4. Structure
 

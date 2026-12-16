@@ -8,6 +8,7 @@ import {
 	type Tuning,
 } from "../music/fretboard";
 import { noteInKey, type ScaleView } from "../music/key";
+import { Spelled } from "../ui/Spelled";
 import { fretWires, INLAY_FRETS, isDoubleInlay, noteCentres } from "./geometry";
 
 export type LabelMode = "note" | "degree";
@@ -29,7 +30,7 @@ const STRING_GAP = 30;
 const OPEN_GAP = 48;
 const MARGIN = 22;
 const NUMBER_GAP = 26;
-const DOT_RADIUS = 11.5;
+const DOT_RADIUS = 10.5;
 
 export const Fretboard = memo(function Fretboard({
 	scale,
@@ -67,11 +68,11 @@ export const Fretboard = memo(function Fretboard({
 						const x = centres[f];
 						return isDoubleInlay(f) ? (
 							<g key={f}>
-								<circle cx={x} cy={yOf(1) + STRING_GAP / 2} r={4} />
-								<circle cx={x} cy={yOf(strings - 2) - STRING_GAP / 2} r={4} />
+								<circle cx={x} cy={yOf(1) + STRING_GAP / 2} r={3} />
+								<circle cx={x} cy={yOf(strings - 2) - STRING_GAP / 2} r={3} />
 							</g>
 						) : (
-							<circle key={f} cx={x} cy={midY} r={4} />
+							<circle key={f} cx={x} cy={midY} r={3} />
 						);
 					})}
 				</g>
@@ -138,7 +139,7 @@ export const Fretboard = memo(function Fretboard({
 							<circle cx={x} cy={y} r={DOT_RADIUS} />
 							{label && (
 								<text x={x} y={y}>
-									{label}
+									<Spelled text={label} svg />
 								</text>
 							)}
 						</>

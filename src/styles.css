@@ -1,17 +1,50 @@
-/* Typography and theme get their proper pass in PLAN.md step 4. */
+/*
+ * modus: a Swiss-style grid. Cool white, near-black, one cobalt accent, and
+ * a single grotesk (Bricolage Grotesque) from poster sizes down to labels.
+ */
+
+/*
+ * The text face has no musical accidentals, so ♭ ♮ ♯ 𝄪 𝄫 come from Noto
+ * Music. Spelled.tsx wraps each one so it can be sized and raised (.acc).
+ */
+@font-face {
+	font-family: "Accidentals";
+	src: url("@fontsource/noto-music/files/noto-music-music-400-normal.woff2")
+		format("woff2");
+	unicode-range: U+266D-266F, U+1D12A-1D12B;
+	font-display: swap;
+}
+
 :root {
 	color-scheme: light dark;
-	font-family: system-ui, sans-serif;
-	line-height: 1.5;
-	--ink: light-dark(#1a1a1a, #ececec);
-	--muted: light-dark(#6b6b68, #9a9a96);
-	--paper: light-dark(#fbfbfa, #141414);
-	--line: light-dark(#c8c8c4, #4a4a48);
-	--faint: light-dark(#e9e9e5, #262625);
-	--accent: light-dark(#c2410c, #fb923c);
-	--display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+	--font: "Accidentals", "Bricolage Grotesque Variable", system-ui, sans-serif;
+
+	--ink: light-dark(#0b0b0c, #f4f4f5);
+	--muted: light-dark(#6c6c72, #8f8f96);
+	--paper: light-dark(#ffffff, #0b0b0c);
+	--line: light-dark(#d6d6dc, #2f2f35);
+	--faint: light-dark(#f0f0f3, #18181b);
+	--accent: light-dark(#2340ff, #7b8fff);
+	--accent-ink: light-dark(#ffffff, #0b0b0c);
+
+	--gutter: clamp(1rem, 4vw, 3rem);
+
+	font-family: var(--font);
+	font-size: 15px;
+	line-height: 1.45;
+	font-variant-numeric: tabular-nums;
+	-webkit-font-smoothing: antialiased;
 	color: var(--ink);
 	background: var(--paper);
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	scrollbar-gutter: stable;
 }
 
 body {
@@ -19,22 +52,22 @@ body {
 }
 
 main {
-	max-width: 68rem;
+	max-width: 80rem;
 	margin: 0 auto;
-	padding: 2rem 1.5rem 6rem;
+	padding: 0 var(--gutter) 8rem;
 }
 
-h2 {
-	margin: 0 0 0.75rem;
-	font-size: 0.75rem;
-	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-
-section {
-	margin-top: 3rem;
+.acc {
+	font-family: "Accidentals", serif;
+	font-size: var(--acc-size, 1.15em);
+	font-weight: 400;
+	position: relative;
+	top: var(--acc-lift, -0.2em);
+	margin-inline: 0.02em 0.04em;
+	line-height: 0;
+	/* The music font is drawn light; a stroke thickens it to match heavy type. */
+	-webkit-text-stroke: var(--acc-stroke, 0) currentColor;
+	paint-order: stroke fill;
 }
 
 .muted {
@@ -50,25 +83,13 @@ section {
 	white-space: nowrap;
 }
 
-/* Quiet text buttons: the pressed one is underlined in the accent. */
 button {
 	font: inherit;
-	color: var(--muted);
+	color: inherit;
 	background: none;
 	border: 0;
-	padding: 0.25rem 0.4rem;
-	border-radius: 4px;
+	padding: 0;
 	cursor: pointer;
-}
-
-button:hover {
-	color: var(--ink);
-}
-
-button[aria-pressed="true"] {
-	color: var(--ink);
-	text-decoration: underline 2px var(--accent);
-	text-underline-offset: 0.35em;
 }
 
 button:focus-visible,
@@ -77,162 +98,298 @@ a:focus-visible {
 	outline-offset: 2px;
 }
 
-fieldset {
-	border: 0;
-	margin: 0;
-	padding: 0;
+/*
+ * Segmented controls: a row of equal cells between hairlines; the chosen one
+ * is solid ink. Used for the view switch, label switch and key picker.
+ */
+.segmented {
+	display: inline-flex;
+	border: 1px solid var(--ink);
 }
 
-/* Header */
+.segmented button {
+	padding: 0.3rem 0.8rem;
+	font-weight: 500;
+}
+
+.segmented > :not(:first-child) {
+	border-left: 1px solid var(--ink);
+}
+
+.segmented button:hover {
+	background: var(--faint);
+}
+
+.segmented button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+/* Top bar */
 
 .app-header {
 	display: flex;
 	justify-content: space-between;
-	align-items: baseline;
+	align-items: center;
+	padding: 1.25rem 0;
+	border-bottom: 1px solid var(--ink);
 }
 
 .wordmark {
-	font-family: var(--display);
-	font-size: 1.25rem;
-	font-style: italic;
+	--acc-stroke: 0.03em;
+	font-size: 1.5rem;
+	font-weight: 800;
+	font-stretch: 80%;
+	letter-spacing: -0.03em;
+	line-height: 1;
 }
 
-/* Key picker */
+/* Key picker: two grids of cells, labelled on the left. */
 
 .key-picker {
-	margin-top: 2.5rem;
 	display: grid;
-	gap: 0.25rem;
+	gap: 0.75rem;
+	margin-top: 1.5rem;
 }
 
-.key-picker fieldset {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 0 0.1rem;
+.picker-row {
+	display: grid;
+	grid-template-columns: 6rem 1fr;
+	align-items: start;
 }
 
-.key-picker legend {
-	float: left;
-	width: 4.5rem;
-	font-size: 0.75rem;
+.picker-label {
+	padding-top: 0.45rem;
+	font-size: 0.7rem;
+	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--muted);
 }
 
-/* Key heading */
+.picker-cells {
+	display: grid;
+	border-top: 1px solid var(--line);
+	border-left: 1px solid var(--line);
+}
+
+.picker-cells.tonics {
+	grid-template-columns: repeat(auto-fit, minmax(2.6rem, 1fr));
+}
+
+.picker-cells.modes {
+	grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
+}
+
+.picker-cells button {
+	padding: 0.4rem 0.25rem;
+	border-right: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+	font-weight: 500;
+}
+
+.picker-cells button:hover {
+	background: var(--faint);
+}
+
+.picker-cells button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+@media (max-width: 40rem) {
+	.picker-row {
+		grid-template-columns: 1fr;
+	}
+
+	.picker-label {
+		padding: 0 0 0.35rem;
+	}
+}
+
+/* Key heading: poster-sized name over a row of facts. */
 
 .key-heading {
-	margin-top: 4rem;
+	margin-top: clamp(3rem, 9vw, 7rem);
 }
 
 .key-heading h1 {
-	margin: 0;
-	font-family: var(--display);
-	font-weight: 400;
-	font-size: clamp(3.5rem, 11vw, 8rem);
-	line-height: 1;
+	--acc-size: 0.72em;
+	--acc-lift: -0.16em;
+	--acc-stroke: 0.035em;
+	margin: 0 0 0 -0.05em;
+	font-size: clamp(5rem, 17vw, 13rem);
+	font-weight: 760;
+	font-stretch: 82%;
 	letter-spacing: -0.02em;
+	line-height: 0.85;
 }
 
-.key-heading p {
-	margin: 1rem 0 0;
+.key-tonic {
+	color: var(--accent);
+}
+
+.key-facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	margin: 2.5rem 0 0;
+	border-top: 1px solid var(--ink);
+}
+
+.key-facts div {
+	padding: 0.75rem 1rem 0 0;
+}
+
+.key-facts dt {
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
 	color: var(--muted);
 }
 
-/* Scale notes */
+.key-facts dd {
+	margin: 0.2rem 0 0;
+	font-size: 1.1rem;
+	font-weight: 500;
+}
+
+/* Sections: a heavy rule, a number in the accent, then the content. */
+
+.section {
+	margin-top: 5rem;
+	border-top: 3px solid var(--ink);
+}
+
+.section-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.75rem 0 1.5rem;
+}
+
+.section-head h2 {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+.section-number {
+	margin-right: 0.75rem;
+	color: var(--accent);
+}
+
+.section h3 {
+	margin: 0 0 0.75rem;
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+/* Scale: seven equal columns, degree above note. */
 
 .scale-notes {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1.75rem;
-	margin: 2.5rem 0 0;
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
 .scale-notes li {
 	display: grid;
-	justify-items: center;
+	gap: 0.25rem;
+	padding-left: 0.75rem;
+	border-left: 1px solid var(--line);
 }
 
-.note-name {
-	font-family: var(--display);
-	font-size: 2rem;
-	line-height: 1.1;
+.scale-notes li:first-child {
+	padding-left: 0;
+	border-left: 0;
 }
 
 .note-degree {
-	font-size: 0.8rem;
+	--acc-size: 1.1em;
+	font-size: 0.85rem;
+	font-weight: 600;
 	color: var(--muted);
-	font-variant-numeric: tabular-nums;
+}
+
+.note-name {
+	--acc-size: 0.8em;
+	--acc-lift: -0.15em;
+	--acc-stroke: 0.03em;
+	font-size: clamp(2rem, 5vw, 3.75rem);
+	font-weight: 700;
+	font-stretch: 85%;
+	letter-spacing: -0.03em;
+	line-height: 1;
+}
+
+.scale-notes .tonic .note-name {
+	color: var(--accent);
 }
 
 /* Neck */
 
 .neck-caption {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	gap: 1rem;
-}
-
-.neck-caption p {
-	margin: 0;
+	margin: 0 0 1rem;
 	color: var(--muted);
 }
 
 .neck-scroll {
 	overflow-x: auto;
-	margin-top: 0.5rem;
 }
 
-.neck-scroll .fretboard {
-	min-width: 44rem;
-}
+/* Chords: a progression strip, one column per degree. */
 
-/* Chords */
-
-.chord-list {
+.chord-strip {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-	gap: 0.5rem;
+	grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	border-top: 1px solid var(--line);
+	border-left: 1px solid var(--line);
 }
 
-.chord-list button,
-.minor-forms button {
+.chord-strip button {
 	display: grid;
-	justify-items: start;
+	gap: 0.15rem;
 	width: 100%;
-	padding: 0.75rem;
+	height: 100%;
+	padding: 0.9rem 0.9rem 1rem;
 	text-align: left;
-	color: var(--ink);
-	border: 1px solid var(--faint);
+	border-right: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
 }
 
-.chord-list button:hover,
-.minor-forms button:hover {
-	border-color: var(--line);
+.chord-strip button:hover {
+	background: var(--faint);
 }
 
-.chord-list button[aria-pressed="true"],
-.minor-forms button[aria-pressed="true"] {
-	text-decoration: none;
-	border-color: var(--accent);
+.chord-strip button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
 }
 
 .numeral {
-	font-size: 0.8rem;
-	color: var(--muted);
+	--acc-size: 0.8em;
+	--acc-stroke: 0.03em;
+	font-size: 2.25rem;
+	font-weight: 700;
+	font-stretch: 85%;
+	letter-spacing: -0.02em;
+	line-height: 1;
 }
 
 .chord-name {
-	font-family: var(--display);
-	font-size: 1.5rem;
+	margin-top: 0.5rem;
+	font-size: 1.05rem;
+	font-weight: 600;
 }
 
 .chord-notes {
@@ -240,57 +397,91 @@ fieldset {
 	color: var(--muted);
 }
 
-/* Minor forms */
+.chord-strip button[aria-pressed="true"] .chord-notes {
+	color: inherit;
+	opacity: 0.7;
+}
+
+/* Minor forms: rows between hairlines, altered notes in the accent. */
 
 .minor-forms {
-	display: grid;
-	gap: 0.5rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	border-top: 1px solid var(--line);
 }
 
 .minor-forms button {
-	grid-template-columns: 12rem 1fr;
+	display: grid;
+	grid-template-columns: 14rem 1fr;
 	align-items: baseline;
+	width: 100%;
+	padding: 0.9rem 0.75rem;
+	text-align: left;
+	border-bottom: 1px solid var(--line);
+}
+
+.minor-forms button:hover {
+	background: var(--faint);
+}
+
+.minor-forms button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+.form-name {
+	font-weight: 600;
 }
 
 .form-notes {
+	--acc-size: 0.85em;
+	--acc-stroke: 0.025em;
 	display: flex;
-	gap: 0.9rem;
-	font-family: var(--display);
-	font-size: 1.25rem;
+	flex-wrap: wrap;
+	gap: 0 1.1rem;
+	font-size: 1.6rem;
+	font-weight: 700;
+	font-stretch: 85%;
 }
 
 .form-notes .altered {
 	color: var(--accent);
 }
 
-/* Related keys */
+@media (max-width: 40rem) {
+	.minor-forms button {
+		grid-template-columns: 1fr;
+	}
+}
 
-.related {
+/* Relations */
+
+.relations {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-	gap: 0 3rem;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+	gap: 2rem 3rem;
 }
 
 .key-links {
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	columns: 2;
+	border-top: 1px solid var(--line);
 }
 
 .key-links a {
-	display: inline-block;
-	padding: 0.15rem 0;
-	color: var(--ink);
+	display: block;
+	padding: 0.5rem 0;
+	border-bottom: 1px solid var(--line);
+	font-size: 1.15rem;
+	font-weight: 500;
+	color: inherit;
 	text-decoration: none;
 }
 
 .key-links a:hover {
-	text-decoration: underline 1px var(--line);
-	text-underline-offset: 0.3em;
+	color: var(--accent);
 }
 
 .key-links a[aria-current="page"] {
@@ -298,14 +489,22 @@ fieldset {
 	pointer-events: none;
 }
 
-/* Fretboard */
+.key-links a[aria-current="page"]::after {
+	content: " · this key";
+	font-size: 0.85rem;
+}
+
+/* Fretboard: hairline neck, solid ink notes, tonic in the accent. */
 
 .fretboard {
+	--acc-size: 1.25em;
 	display: block;
 	width: 100%;
+	min-width: 56rem;
 	height: auto;
 	overflow: visible;
-	font-size: 11px;
+	font-size: 10.5px;
+	font-weight: 600;
 }
 
 .fretboard .strings line,
@@ -319,30 +518,26 @@ fieldset {
 
 .fretboard .frets .nut {
 	stroke: var(--ink);
-	stroke-width: 3;
+	stroke-width: 4;
 }
 
 .fretboard .inlays circle {
-	fill: var(--faint);
+	fill: var(--line);
 }
 
 .fretboard .fret-numbers text {
-	fill: var(--line);
+	fill: var(--muted);
 	text-anchor: middle;
-	font-variant-numeric: tabular-nums;
 }
 
 .fretboard .note circle {
-	fill: var(--paper);
-	stroke: var(--accent);
-	stroke-width: 1.25;
+	fill: var(--ink);
 }
 
 .fretboard .note text {
-	fill: var(--ink);
+	fill: var(--paper);
 	text-anchor: middle;
 	dominant-baseline: central;
-	font-weight: 500;
 	pointer-events: none;
 }
 
@@ -351,25 +546,25 @@ fieldset {
 }
 
 .fretboard .note.tonic text {
-	fill: var(--paper);
+	fill: var(--accent-ink);
 }
 
 .fretboard .note.out-of-key circle {
 	fill: transparent;
-	stroke: none;
+}
+
+.fretboard .note {
+	transition: opacity 150ms ease;
 }
 
 .fretboard .note.recede {
-	opacity: 0.25;
+	opacity: 0.12;
 }
 
 .fretboard .note.emphasis circle {
-	stroke-width: 2.5;
-}
-
-.fretboard .note,
-.fretboard .note.recede {
-	transition: opacity 150ms ease;
+	stroke: var(--accent);
+	stroke-width: 3;
+	paint-order: stroke;
 }
 
 .fretboard .tappable {
@@ -378,7 +573,7 @@ fieldset {
 
 .fretboard .tappable:hover circle,
 .fretboard .tappable:focus-visible circle {
-	stroke: var(--ink);
+	stroke: var(--accent);
 	stroke-width: 2;
 }
 
