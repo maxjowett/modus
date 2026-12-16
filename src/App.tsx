@@ -1,50 +1,49 @@
 import { useMemo, useState } from "react";
-import { Note } from "tonal";
-import { Fretboard, type LabelMode } from "./fretboard/Fretboard";
-import { formatChord, formatNote } from "./music/format";
-import { getKey, modeLabel } from "./music/key";
+import { Explorer } from "./explore/Explorer";
+import { KeyPicker } from "./explore/KeyPicker";
+import { toHash } from "./explore/keyHash";
+import { useHashKey } from "./explore/useHashKey";
+import type { LabelMode } from "./fretboard/Fretboard";
+import { getKey } from "./music/key";
 
-// Placeholder until the key explorer lands (PLAN.md step 3).
+type View = "explore" | "train";
+
 export default function App() {
-	const key = useMemo(() => getKey({ tonic: "D", mode: "dorian" }), []);
+	const [keyRef, setKeyRef] = useHashKey();
+	const keyInfo = useMemo(() => getKey(keyRef), [keyRef]);
+	const [view, setView] = useState<View>("explore");
 	const [labels, setLabels] = useState<LabelMode>("note");
-	const [chord, setChord] = useState<number | null>(null);
-
-	const emphasis = useMemo(
-		() =>
-			chord === null
-				? undefined
-				: new Set(key.chords[chord].notes.map((n) => Note.chroma(n))),
-		[key, chord],
-	);
 
 	return (
 		<main>
-			<h1>
-				{formatNote(key.tonic)} {modeLabel(key.mode)}
-			</h1>
-			<p>{key.notes.map(formatNote).join(" ")}</p>
-			<p className="chords">
-				{key.chords.map((c, i) => (
-					<button
-						key={c.seventh}
-						type="button"
-						aria-pressed={chord === i}
-						onClick={() => setChord(chord === i ? null : i)}
-					>
-						{c.numeral} {formatChord(c.seventh)}
-					</button>
-				))}
-			</p>
-			<p>
-				<button
-					type="button"
-					onClick={() => setLabels(labels === "note" ? "degree" : "note")}
-				>
-					Show {labels === "note" ? "degrees" : "note names"}
-				</button>
-			</p>
-			<Fretboard keyInfo={key} labels={labels} emphasis={emphasis} />
+			<header className="app-header">
+				<span className="wordmark">modus</span>
+				<nav aria-label="View">
+					{(["explore", "train"] as const).map((v) => (
+						<button
+							key={v}
+							type="button"
+							aria-pressed={view === v}
+							onClick={() => setView(v)}
+						>
+							{v === "explore" ? "Explore" : "Train"}
+						</button>
+					))}
+				</nav>
+			</header>
+
+			<KeyPicker value={keyRef} onChange={setKeyRef} />
+
+			{view === "explore" ? (
+				<Explorer
+					key={toHash(keyRef)}
+					keyInfo={keyInfo}
+					labels={labels}
+					onLabelsChange={setLabels}
+				/>
+			) : (
+				<p className="muted">Training in {keyInfo.name} is on its way.</p>
+			)}
 		</main>
 	);
 }

@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { degreeLabel, getKey, keyName, MODES, noteInKey, TONICS } from "./key";
+import {
+	degreeLabel,
+	describeSignature,
+	formatKey,
+	getKey,
+	keyName,
+	keySignature,
+	MODES,
+	modeOrdinal,
+	noteInKey,
+	TONICS,
+} from "./key";
 
 describe("degreeLabel", () => {
 	it("labels intervals against the major scale", () => {
@@ -17,7 +28,7 @@ describe("getKey", () => {
 		const f = getKey({ tonic: "F", mode: "ionian" });
 		expect(f.name).toBe("F major");
 		expect(f.notes).toEqual(["F", "G", "A", "Bb", "C", "D", "E"]);
-		expect(f.keySignature).toBe("b");
+		expect(f.signature).toEqual({ accidental: "flat", notes: ["Bb"] });
 		expect(f.parent).toBe("F");
 	});
 
@@ -31,7 +42,7 @@ describe("getKey", () => {
 		expect(d.notes).toEqual(["D", "E", "F", "G", "A", "B", "C"]);
 		expect(d.degrees).toEqual(["1", "2", "♭3", "4", "5", "6", "♭7"]);
 		expect(d.parent).toBe("C");
-		expect(d.keySignature).toBe("");
+		expect(d.signature).toEqual({ accidental: null, notes: [] });
 	});
 
 	it("gives diatonic chords with quality-cased numerals", () => {
@@ -86,9 +97,9 @@ describe("getKey", () => {
 	it("shows the three minor forms for minor keys only", () => {
 		const a = getKey({ tonic: "A", mode: "aeolian" });
 		expect(a.minorForms?.map((f) => f.name)).toEqual([
-			"natural minor",
-			"harmonic minor",
-			"melodic minor",
+			"A natural minor",
+			"A harmonic minor",
+			"A melodic minor",
 		]);
 		expect(a.minorForms?.[1].notes).toContain("G#");
 		expect(a.minorForms?.[1].degrees.at(-1)).toBe("7");
@@ -98,6 +109,17 @@ describe("getKey", () => {
 	it("rejects anything that isn't a pitch class", () => {
 		expect(() => getKey({ tonic: "H", mode: "ionian" })).toThrow();
 		expect(() => getKey({ tonic: "C4", mode: "ionian" })).toThrow();
+	});
+
+	it("builds every key a related-key link can lead to", () => {
+		for (const tonic of TONICS) {
+			for (const mode of MODES) {
+				const key = getKey({ tonic, mode });
+				for (const ref of [...key.relatives, ...key.parallels]) {
+					expect(getKey(ref).notes).toHaveLength(7);
+				}
+			}
+		}
 	});
 
 	it("builds every tonic and mode in the picker", () => {
@@ -120,5 +142,29 @@ describe("noteInKey", () => {
 
 	it("returns null outside the key", () => {
 		expect(noteInKey(bb, 4)).toBeNull();
+	});
+});
+
+describe("keySignature", () => {
+	it("orders sharps and flats as a signature does", () => {
+		expect(keySignature("E").notes).toEqual(["F#", "C#", "G#", "D#"]);
+		expect(keySignature("Ab").notes).toEqual(["Bb", "Eb", "Ab", "Db"]);
+	});
+
+	it("describes the count", () => {
+		expect(describeSignature(keySignature("C"))).toBe("no sharps or flats");
+		expect(describeSignature(keySignature("F"))).toBe("1 flat");
+		expect(describeSignature(keySignature("D"))).toBe("2 sharps");
+	});
+});
+
+describe("display helpers", () => {
+	it("formats a key with symbols", () => {
+		expect(formatKey({ tonic: "Bb", mode: "ionian" })).toBe("B♭ major");
+	});
+
+	it("names a mode's position", () => {
+		expect(modeOrdinal("dorian")).toBe("second");
+		expect(modeOrdinal("locrian")).toBe("seventh");
 	});
 });

@@ -1,30 +1,301 @@
-/* Typography and theme come in PLAN.md step 4. */
+/* Typography and theme get their proper pass in PLAN.md step 4. */
 :root {
 	color-scheme: light dark;
 	font-family: system-ui, sans-serif;
+	line-height: 1.5;
 	--ink: light-dark(#1a1a1a, #ececec);
+	--muted: light-dark(#6b6b68, #9a9a96);
 	--paper: light-dark(#fbfbfa, #141414);
 	--line: light-dark(#c8c8c4, #4a4a48);
-	--faint: light-dark(#e4e4e0, #2c2c2b);
+	--faint: light-dark(#e9e9e5, #262625);
 	--accent: light-dark(#c2410c, #fb923c);
+	--display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 	color: var(--ink);
 	background: var(--paper);
 }
 
-main {
-	max-width: 64rem;
-	margin: 4rem auto;
-	padding: 0 1.5rem;
+body {
+	margin: 0;
 }
 
-.chords {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
+main {
+	max-width: 68rem;
+	margin: 0 auto;
+	padding: 2rem 1.5rem 6rem;
+}
+
+h2 {
+	margin: 0 0 0.75rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+section {
+	margin-top: 3rem;
+}
+
+.muted {
+	color: var(--muted);
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Quiet text buttons: the pressed one is underlined in the accent. */
+button {
+	font: inherit;
+	color: var(--muted);
+	background: none;
+	border: 0;
+	padding: 0.25rem 0.4rem;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+button:hover {
+	color: var(--ink);
 }
 
 button[aria-pressed="true"] {
+	color: var(--ink);
+	text-decoration: underline 2px var(--accent);
+	text-underline-offset: 0.35em;
+}
+
+button:focus-visible,
+a:focus-visible {
 	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+/* Header */
+
+.app-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+}
+
+.wordmark {
+	font-family: var(--display);
+	font-size: 1.25rem;
+	font-style: italic;
+}
+
+/* Key picker */
+
+.key-picker {
+	margin-top: 2.5rem;
+	display: grid;
+	gap: 0.25rem;
+}
+
+.key-picker fieldset {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.1rem;
+}
+
+.key-picker legend {
+	float: left;
+	width: 4.5rem;
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+/* Key heading */
+
+.key-heading {
+	margin-top: 4rem;
+}
+
+.key-heading h1 {
+	margin: 0;
+	font-family: var(--display);
+	font-weight: 400;
+	font-size: clamp(3.5rem, 11vw, 8rem);
+	line-height: 1;
+	letter-spacing: -0.02em;
+}
+
+.key-heading p {
+	margin: 1rem 0 0;
+	color: var(--muted);
+}
+
+/* Scale notes */
+
+.scale-notes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.75rem;
+	margin: 2.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.scale-notes li {
+	display: grid;
+	justify-items: center;
+}
+
+.note-name {
+	font-family: var(--display);
+	font-size: 2rem;
+	line-height: 1.1;
+}
+
+.note-degree {
+	font-size: 0.8rem;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Neck */
+
+.neck-caption {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 1rem;
+}
+
+.neck-caption p {
+	margin: 0;
+	color: var(--muted);
+}
+
+.neck-scroll {
+	overflow-x: auto;
+	margin-top: 0.5rem;
+}
+
+.neck-scroll .fretboard {
+	min-width: 44rem;
+}
+
+/* Chords */
+
+.chord-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.chord-list button,
+.minor-forms button {
+	display: grid;
+	justify-items: start;
+	width: 100%;
+	padding: 0.75rem;
+	text-align: left;
+	color: var(--ink);
+	border: 1px solid var(--faint);
+}
+
+.chord-list button:hover,
+.minor-forms button:hover {
+	border-color: var(--line);
+}
+
+.chord-list button[aria-pressed="true"],
+.minor-forms button[aria-pressed="true"] {
+	text-decoration: none;
+	border-color: var(--accent);
+}
+
+.numeral {
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+
+.chord-name {
+	font-family: var(--display);
+	font-size: 1.5rem;
+}
+
+.chord-notes {
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+
+/* Minor forms */
+
+.minor-forms {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.minor-forms button {
+	grid-template-columns: 12rem 1fr;
+	align-items: baseline;
+}
+
+.form-notes {
+	display: flex;
+	gap: 0.9rem;
+	font-family: var(--display);
+	font-size: 1.25rem;
+}
+
+.form-notes .altered {
+	color: var(--accent);
+}
+
+/* Related keys */
+
+.related {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: 0 3rem;
+}
+
+.key-links {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	columns: 2;
+}
+
+.key-links a {
+	display: inline-block;
+	padding: 0.15rem 0;
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.key-links a:hover {
+	text-decoration: underline 1px var(--line);
+	text-underline-offset: 0.3em;
+}
+
+.key-links a[aria-current="page"] {
+	color: var(--muted);
+	pointer-events: none;
 }
 
 /* Fretboard */

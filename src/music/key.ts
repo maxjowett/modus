@@ -1,4 +1,5 @@
 import { Chord, Interval, Key, Mode, Note } from "tonal";
+import { formatNote } from "./format";
 
 /** The seven modes of the major scale, in order. */
 export const MODES = [
@@ -76,17 +77,22 @@ export interface DiatonicChord {
 	notes: string[];
 }
 
-export interface ScaleForm {
+/** What the fretboard needs to draw a scale. */
+export interface ScaleView {
+	/** For display: "D Dorian", "A harmonic minor". */
 	name: string;
 	notes: string[];
 	/** Degree labels for the notes: "1", "♭3", "♯7". */
 	degrees: string[];
+}
+
+export interface ScaleForm extends ScaleView {
 	/** Seventh chords on each degree, as tonal names them. */
 	chords: string[];
 }
 
 export interface KeyInfo extends KeyRef {
-	/** "D Dorian", "F major". Tonic in tonal's ASCII spelling. */
+	/** For display: "D Dorian", "B♭ major". */
 	name: string;
 	/** Pitch classes in scale order, spelled for the key: Bb, not A#. */
 	notes: string[];
@@ -94,8 +100,8 @@ export interface KeyInfo extends KeyRef {
 	intervals: string[];
 	/** Degree labels relative to major: "1", "2", "♭3". */
 	degrees: string[];
-	/** Sharps or flats of the parent major key: "", "#", "bbb". */
-	keySignature: string;
+	/** The key signature of the parent major key. */
+	signature: KeySignature;
 	/** The major key that shares this mode's notes. */
 	parent: string;
 	chords: DiatonicChord[];
@@ -109,6 +115,57 @@ export interface KeyInfo extends KeyRef {
 
 export function keyName({ tonic, mode }: KeyRef): string {
 	return `${tonic} ${modeLabel(mode)}`;
+}
+
+/** keyName with accidental symbols, for display: "B♭ major". */
+export function formatKey(ref: KeyRef): string {
+	return `${formatNote(ref.tonic)} ${modeLabel(ref.mode)}`;
+}
+
+export function sameKey(a: KeyRef, b: KeyRef): boolean {
+	return a.tonic === b.tonic && a.mode === b.mode;
+}
+
+const ORDINAL = [
+	"first",
+	"second",
+	"third",
+	"fourth",
+	"fifth",
+	"sixth",
+	"seventh",
+];
+
+/** "second" for Dorian: its position among the modes of the major scale. */
+export function modeOrdinal(mode: ModeName): string {
+	return ORDINAL[MODES.indexOf(mode)];
+}
+
+/** Letters in the order sharps are added to a key signature; flats go the other way. */
+const SHARP_ORDER = "FCGDAEB";
+
+export interface KeySignature {
+	accidental: "sharp" | "flat" | null;
+	/** Altered notes in signature order: F#, C#… or Bb, Eb… */
+	notes: string[];
+}
+
+/** The key signature of a major key's tonic, as altered notes. */
+export function keySignature(major: string): KeySignature {
+	const notes = Key.majorKey(major).scale.filter((n) => Note.get(n).alt !== 0);
+	if (notes.length === 0) return { accidental: null, notes };
+	const accidental = Note.get(notes[0]).alt > 0 ? "sharp" : "flat";
+	const order = (n: string) => SHARP_ORDER.indexOf(Note.get(n).letter);
+	notes.sort((a, b) =>
+		accidental === "sharp" ? order(a) - order(b) : order(b) - order(a),
+	);
+	return { accidental, notes };
+}
+
+/** "no sharps or flats", "1 flat", "3 sharps". */
+export function describeSignature({ accidental, notes }: KeySignature): string {
+	if (!accidental) return "no sharps or flats";
+	return `${notes.length} ${accidental}${notes.length === 1 ? "" : "s"}`;
 }
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
@@ -166,7 +223,7 @@ function minorForms(tonic: string): ScaleForm[] {
 		["melodic minor", minor.melodic],
 	] as const;
 	return forms.map(([name, form]) => ({
-		name,
+		name: `${formatNote(tonic)} ${name}`,
 		notes: [...form.scale],
 		degrees: form.intervals.map(degreeLabel),
 		chords: [...form.chords],
@@ -192,11 +249,11 @@ export function getKey(ref: KeyRef): KeyInfo {
 	return {
 		tonic,
 		mode,
-		name: keyName(ref),
+		name: formatKey(ref),
 		notes,
 		intervals: [...intervals],
 		degrees,
-		keySignature: Key.majorKey(parent).keySignature,
+		signature: keySignature(parent),
 		parent,
 		chords: sevenths.map((seventh, i) => ({
 			degree: i + 1,
@@ -216,7 +273,7 @@ export function getKey(ref: KeyRef): KeyInfo {
  * outside the key. Lets the fretboard spell notes as the key does.
  */
 export function noteInKey(
-	key: Pick<KeyInfo, "notes" | "degrees">,
+	key: Pick<ScaleView, "notes" | "degrees">,
 	chroma: number,
 ): { note: string; degree: string } | null {
 	const i = key.notes.findIndex((n) => Note.chroma(n) === chroma);

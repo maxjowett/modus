@@ -7,13 +7,13 @@ import {
 	STANDARD_TUNING,
 	type Tuning,
 } from "../music/fretboard";
-import { type KeyInfo, keyName, noteInKey } from "../music/key";
+import { noteInKey, type ScaleView } from "../music/key";
 import { fretWires, INLAY_FRETS, isDoubleInlay, noteCentres } from "./geometry";
 
 export type LabelMode = "note" | "degree";
 
 interface Props {
-	keyInfo: KeyInfo;
+	scale: ScaleView;
 	labels: LabelMode;
 	/** Pitch classes (0–11) to bring forward, such as a chord's tones; the rest of the key recedes. */
 	emphasis?: ReadonlySet<number>;
@@ -32,7 +32,7 @@ const NUMBER_GAP = 26;
 const DOT_RADIUS = 11.5;
 
 export const Fretboard = memo(function Fretboard({
-	keyInfo,
+	scale,
 	labels,
 	emphasis,
 	tuning = STANDARD_TUNING,
@@ -58,7 +58,7 @@ export const Fretboard = memo(function Fretboard({
 			className="fretboard"
 			viewBox={`${left} ${top} ${width} ${height}`}
 			role={onTap ? "group" : "img"}
-			aria-label={`Fretboard showing ${keyName(keyInfo)}`}
+			aria-label={`Fretboard showing ${scale.name}`}
 		>
 			{/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: nothing in here is focusable; it's drawing only. */}
 			<g className="neck" aria-hidden="true">
@@ -115,7 +115,7 @@ export const Fretboard = memo(function Fretboard({
 
 			<g className="notes">
 				{neck.flat().map((p) => {
-					const inKey = noteInKey(keyInfo, p.chroma);
+					const inKey = noteInKey(scale, p.chroma);
 					if (!inKey && !onTap) return null;
 					const x = centres[p.fret];
 					const y = yOf(p.string);
