@@ -1,6 +1,6 @@
 # modus v2: plan
 
-**What it is:** pick a key and explore it on the fretboard, then drill it until you know it.
+**What it is:** pick a key and explore it on the fretboard.
 
 ## Stack
 
@@ -20,13 +20,9 @@
   - for minor keys, the natural, harmonic and melodic forms side by side
 - **Fretboard:** highlights the key's notes, labelled by note name or by degree (1, ♭3, 5…). Selecting a chord highlights its tones. Optional positions narrow it to a 4–5 fret window.
 
-## 2. Training (uses the selected key as context)
+## 2. Training (paused)
 
-- **Find the note:** "Play an F♯" or "Tap an F♯". It's checked against the mic or a tap.
-- **Name the degree:** a highlighted fret asks "which degree of D major is this?"
-- **Play the scale:** play the key's notes in order, and it advances as each one is heard.
-- **Intervals:** two frets light up and you name the interval (`Interval.distance`).
-- Each session tracks a streak and accuracy, kept in `localStorage`. There are no accounts.
+Paused to focus on the explorer. The tap drills (find the note, name the degree, play the scale, intervals) and their engine are kept in `git stash` as "Training drills (step 5, paused)"; `git stash pop` brings them back.
 
 ## 3. Look: Swiss grid
 
@@ -45,7 +41,7 @@ src/
   music/      thin wrappers over tonal (key.ts, fretboard.ts) + tests
   audio/      usePitchDetector.ts (brought across)
   explore/    KeyPicker, KeySummary, ChordRow, ModeList
-  train/      drill engine (pure, tested) + one component per drill
+  train/      (paused; see section 2)
   fretboard/  Fretboard.tsx (SVG), positions
   App.tsx, styles.css
 ```
@@ -56,8 +52,8 @@ src/
 2. Build the fretboard component (SVG, standard tuning, note or degree labels).
 3. Build the key explorer, end to end.
 4. Pin down the typography and theme once real content is on screen.
-5. Build the drill engine with tests, then add drills: tap-only first, then the mic versions.
-6. Persist training progress and polish.
+5. ~~Training drills~~ (paused, see section 2).
+6. Polish the explorer.
 
 ## Open questions
 

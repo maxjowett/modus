@@ -70,10 +70,6 @@ main {
 	paint-order: stroke fill;
 }
 
-.muted {
-	color: var(--muted);
-}
-
 .visually-hidden {
 	position: absolute;
 	width: 1px;
@@ -100,7 +96,7 @@ a:focus-visible {
 
 /*
  * Segmented controls: a row of equal cells between hairlines; the chosen one
- * is solid ink. Used for the view switch, label switch and key picker.
+ * is solid ink. Used for the fretboard's label switch.
  */
 .segmented {
 	display: inline-flex;
@@ -131,8 +127,12 @@ a:focus-visible {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: 1.25rem 0;
+	padding: 0.85rem 0;
 	border-bottom: 1px solid var(--ink);
+}
+
+.tagline {
+	color: var(--muted);
 }
 
 .wordmark {
@@ -148,8 +148,8 @@ a:focus-visible {
 
 .key-picker {
 	display: grid;
-	gap: 0.75rem;
-	margin-top: 1.5rem;
+	gap: 0.5rem;
+	margin-top: 1rem;
 }
 
 .picker-row {
@@ -159,7 +159,7 @@ a:focus-visible {
 }
 
 .picker-label {
-	padding-top: 0.45rem;
+	padding-top: 0.35rem;
 	font-size: 0.7rem;
 	font-weight: 600;
 	letter-spacing: 0.08em;
@@ -182,7 +182,7 @@ a:focus-visible {
 }
 
 .picker-cells button {
-	padding: 0.4rem 0.25rem;
+	padding: 0.3rem 0.25rem;
 	border-right: 1px solid var(--line);
 	border-bottom: 1px solid var(--line);
 	font-weight: 500;
@@ -210,7 +210,17 @@ a:focus-visible {
 /* Key heading: poster-sized name over a row of facts. */
 
 .key-heading {
-	margin-top: clamp(3rem, 9vw, 7rem);
+	display: grid;
+	grid-template-columns: 1fr minmax(16rem, 22rem);
+	align-items: end;
+	gap: 1.5rem 3rem;
+	margin-top: clamp(1.75rem, 4vw, 3rem);
+}
+
+@media (max-width: 52rem) {
+	.key-heading {
+		grid-template-columns: 1fr;
+	}
 }
 
 .key-heading h1 {
@@ -218,7 +228,7 @@ a:focus-visible {
 	--acc-lift: -0.16em;
 	--acc-stroke: 0.035em;
 	margin: 0 0 0 -0.05em;
-	font-size: clamp(5rem, 17vw, 13rem);
+	font-size: clamp(3rem, 9vw, 7rem);
 	font-weight: 760;
 	font-stretch: 82%;
 	letter-spacing: -0.02em;
@@ -231,13 +241,19 @@ a:focus-visible {
 
 .key-facts {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-	margin: 2.5rem 0 0;
-	border-top: 1px solid var(--ink);
+	margin: 0;
 }
 
 .key-facts div {
-	padding: 0.75rem 1rem 0 0;
+	display: grid;
+	grid-template-columns: 6rem 1fr;
+	align-items: baseline;
+	padding: 0.4rem 0;
+	border-top: 1px solid var(--line);
+}
+
+.key-facts div:first-child {
+	border-top-color: var(--ink);
 }
 
 .key-facts dt {
@@ -249,15 +265,15 @@ a:focus-visible {
 }
 
 .key-facts dd {
-	margin: 0.2rem 0 0;
-	font-size: 1.1rem;
+	margin: 0;
+	font-size: 1rem;
 	font-weight: 500;
 }
 
 /* Sections: a heavy rule, a number in the accent, then the content. */
 
 .section {
-	margin-top: 5rem;
+	margin-top: 2.75rem;
 	border-top: 3px solid var(--ink);
 }
 
@@ -266,7 +282,7 @@ a:focus-visible {
 	justify-content: space-between;
 	align-items: center;
 	gap: 1rem;
-	padding: 0.75rem 0 1.5rem;
+	padding: 0.55rem 0 1rem;
 }
 
 .section-head h2 {
@@ -281,7 +297,7 @@ a:focus-visible {
 }
 
 .section h3 {
-	margin: 0 0 0.75rem;
+	margin: 0 0 0.5rem;
 	font-size: 0.7rem;
 	font-weight: 600;
 	letter-spacing: 0.08em;
@@ -322,7 +338,7 @@ a:focus-visible {
 	--acc-size: 0.8em;
 	--acc-lift: -0.15em;
 	--acc-stroke: 0.03em;
-	font-size: clamp(2rem, 5vw, 3.75rem);
+	font-size: clamp(1.75rem, 4vw, 2.75rem);
 	font-weight: 700;
 	font-stretch: 85%;
 	letter-spacing: -0.03em;
@@ -335,8 +351,16 @@ a:focus-visible {
 
 /* Neck */
 
+.neck-tools {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 0.5rem 1rem;
+}
+
 .neck-caption {
-	margin: 0 0 1rem;
+	margin: 0;
 	color: var(--muted);
 }
 
@@ -361,7 +385,7 @@ a:focus-visible {
 	gap: 0.15rem;
 	width: 100%;
 	height: 100%;
-	padding: 0.9rem 0.9rem 1rem;
+	padding: 0.6rem 0.75rem 0.7rem;
 	text-align: left;
 	border-right: 1px solid var(--line);
 	border-bottom: 1px solid var(--line);
@@ -379,7 +403,7 @@ a:focus-visible {
 .numeral {
 	--acc-size: 0.8em;
 	--acc-stroke: 0.03em;
-	font-size: 2.25rem;
+	font-size: 1.75rem;
 	font-weight: 700;
 	font-stretch: 85%;
 	letter-spacing: -0.02em;
@@ -387,7 +411,7 @@ a:focus-visible {
 }
 
 .chord-name {
-	margin-top: 0.5rem;
+	margin-top: 0.3rem;
 	font-size: 1.05rem;
 	font-weight: 600;
 }
@@ -416,7 +440,7 @@ a:focus-visible {
 	grid-template-columns: 14rem 1fr;
 	align-items: baseline;
 	width: 100%;
-	padding: 0.9rem 0.75rem;
+	padding: 0.55rem 0.75rem;
 	text-align: left;
 	border-bottom: 1px solid var(--line);
 }
@@ -440,7 +464,7 @@ a:focus-visible {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 1.1rem;
-	font-size: 1.6rem;
+	font-size: 1.35rem;
 	font-weight: 700;
 	font-stretch: 85%;
 }
@@ -460,7 +484,7 @@ a:focus-visible {
 .relations {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-	gap: 2rem 3rem;
+	gap: 1.5rem 3rem;
 }
 
 .key-links {
@@ -472,9 +496,9 @@ a:focus-visible {
 
 .key-links a {
 	display: block;
-	padding: 0.5rem 0;
+	padding: 0.35rem 0;
 	border-bottom: 1px solid var(--line);
-	font-size: 1.15rem;
+	font-size: 1.05rem;
 	font-weight: 500;
 	color: inherit;
 	text-decoration: none;

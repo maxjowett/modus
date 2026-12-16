@@ -26,11 +26,11 @@ interface Props {
 
 // viewBox units. The neck is drawn high string at the top, as you look down at it.
 const NECK_WIDTH = 1000;
-const STRING_GAP = 30;
+const STRING_GAP = 27;
 const OPEN_GAP = 48;
 const MARGIN = 22;
 const NUMBER_GAP = 26;
-const DOT_RADIUS = 10.5;
+const DOT_RADIUS = 10;
 
 export const Fretboard = memo(function Fretboard({
 	scale,

@@ -63,17 +63,21 @@ export function Explorer({ keyInfo, labels, onLabelsChange }: Props) {
 			<Section
 				number={next()}
 				title="Neck"
-				aside={<LabelToggle value={labels} onChange={onLabelsChange} />}
+				aside={
+					<div className="neck-tools">
+						<p className="neck-caption">
+							<Spelled
+								text={
+									chord
+										? `${formatChord(chord.seventh)} in ${keyInfo.name}`
+										: scale.name
+								}
+							/>
+						</p>
+						<LabelToggle value={labels} onChange={onLabelsChange} />
+					</div>
+				}
 			>
-				<p className="neck-caption">
-					<Spelled
-						text={
-							chord
-								? `${formatChord(chord.seventh)} in ${keyInfo.name}`
-								: scale.name
-						}
-					/>
-				</p>
 				<div className="neck-scroll">
 					<Fretboard
 						scale={scale}
